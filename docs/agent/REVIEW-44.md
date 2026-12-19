@@ -8,7 +8,7 @@ This repository checkout is being updated incrementally against the supplied rev
 | 02 | Open | Independent versioned encryption keys and migration/restore compatibility not implemented. |
 | 03 | Partially addressed | Default ToolPolicy constructor now denies writes. No immutable task authorization lifecycle is yet wired through execution. |
 | 04 | Open | Executable readback contract validation not implemented. |
-| 05 | Open | Cross-object evidence matching and regression test not implemented. |
+| 05 | Partially addressed | Workflow repair learning now requires a matching shared identity argument between the write and baseline read; regression coverage rejects write B/read A. Relational cross-object verification rules are not implemented. |
 | 06 | Open | Chat-store sensitive data encryption/redaction and retention not implemented. |
 | 07–14 | Open | Unified directory/project registration and related validation not implemented. |
 | 15 | Partially addressed | Existing calculator skill body is now included in the built-in catalog; tests could not run because Maven is unavailable. |
