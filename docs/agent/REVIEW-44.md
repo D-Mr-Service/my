@@ -11,7 +11,7 @@ This repository checkout is being updated incrementally against the supplied rev
 | 05 | Partially addressed | Workflow repair learning now requires a matching shared identity argument between the write and baseline read; regression coverage rejects write B/read A. Relational cross-object verification rules are not implemented. |
 | 06 | Open | Chat-store sensitive data encryption/redaction and retention not implemented. |
 | 07–14 | Open | Unified directory/project registration and related validation not implemented. |
-| 15 | Partially addressed | Existing calculator skill body is now included in the built-in catalog; tests could not run because Maven is unavailable. |
+| 15 | Partially addressed | Existing calculator skill body is included while retaining web-research; fixed catalog-size checks now expect 22 and assert both IDs. Tests could not run because Java/Maven are unavailable. |
 | 16–44 | Open | Not addressed by this increment. |
 
 ## Files changed

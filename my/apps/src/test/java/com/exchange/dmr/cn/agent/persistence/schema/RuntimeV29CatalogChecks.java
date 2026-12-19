@@ -41,7 +41,7 @@ public final class RuntimeV29CatalogChecks {
    var schemas=entry(metadata,"db.all_tables");var fields=(List<?>)schemas.get("arguments");
    check(fields.stream().map(Json::obj).anyMatch(a->"schema".equals(a.get("argument"))&&Boolean.TRUE.equals(a.get("required")))&&fields.stream().map(Json::obj).anyMatch(a->"offset".equals(a.get("argument"))&&Boolean.FALSE.equals(a.get("required"))&&((Number)a.get("default")).intValue()==0),"automatic tool metadata carries required fields and numeric defaults");
    check(Boolean.TRUE.equals(entry(metadata,"runtime.health").get("readWorkflow"))&&Boolean.FALSE.equals(entry(metadata,"amqp.queue").get("readWorkflow"))&&Boolean.TRUE.equals(entry(metadata,"redis.health").get("readWorkflow")),"automatically indicates exact read-only workflow eligibility");
-   check(SystemKnowledge.BUILTIN_SKILLS.size()==21&&SystemKnowledge.BUILTIN_SKILLS.keySet().contains("database-schema"),"all 21 built-in skill texts loaded automatically from real catalog");
+   check(SystemKnowledge.BUILTIN_SKILLS.size()==22&&SystemKnowledge.BUILTIN_SKILLS.keySet().containsAll(Set.of("database-schema","calculator","web-research")),"all 21 built-in skill texts loaded automatically from real catalog");
    var guard=new AiDataGuard(()->new RedactionRules.Snapshot(1,List.of()));
    Path dir=Files.createTempDirectory("v29-catalog-");
    try{
@@ -54,7 +54,7 @@ public final class RuntimeV29CatalogChecks {
      var ctx=Json.obj(Json.parse(q.context()));
      if(window==131072){
       var contracts=(List<?>)ctx.get("builtinToolContracts");var ids=(List<?>)ctx.get("builtinToolIds");
-      check(contracts!=null&&contracts.size()<=8&&ids!=null&&ids.size()==count&&metadata.size()==count&&SystemKnowledge.BUILTIN_SKILLS.size()==21&&!q.system().contains(privateFixtureValue)&&!q.context().contains(privateFixtureValue)&&RequestBudget.reserve(q.system(),q.context(),q.maxOutputTokens())<=24000,"V30 supersedes full per-request injection: complete startup catalog, bounded request and no configuration values");
+      check(contracts!=null&&contracts.size()<=8&&ids!=null&&ids.size()==count&&metadata.size()==count&&SystemKnowledge.BUILTIN_SKILLS.size()==22&&SystemKnowledge.BUILTIN_SKILLS.containsKey("calculator")&&SystemKnowledge.BUILTIN_SKILLS.containsKey("web-research")&&!q.system().contains(privateFixtureValue)&&!q.context().contains(privateFixtureValue)&&RequestBudget.reserve(q.system(),q.context(),q.maxOutputTokens())<=24000,"V30 supersedes full per-request injection: complete startup catalog, bounded request and no configuration values");
       var c=entry(contracts,"db.ensure_table");check(((List<?>)c.get("arguments")).stream().map(Json::obj).anyMatch(a->"fields".equals(a.get("argument")))&&q.context().contains("db.ensure_table"),"relevant exact schema contract injected before model asks for it");
      }
     }
