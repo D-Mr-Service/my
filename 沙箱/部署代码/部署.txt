@@ -1,0 +1,14 @@
+
+cd /root/沙箱/部署代码 && sudo bash install-python-deploy-agent.sh ai 'AiPg@2026'
+
+
+sudo systemctl enable --now agent-python-deploy.service agent-python-deploy-firewall.service
+执行真实 Docker 容器测试：
+sudo bash install-python-deploy-agent.sh --live-test
+
+
+
+查看服务状态：
+sudo bash install-python-deploy-agent.sh --status
+查看自动生成的 UFW 策略防火墙规则：
+sudo bash install-python-deploy-agent.sh --firewall-status

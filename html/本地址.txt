@@ -1,0 +1,75 @@
+python -m http.server 8080
+http://localhost:8080/login.html
+
+
+https://d-mr.cn:8090
+
+
+
+
+先不修改这些,不是需要先注入项目吗,然后在写工具和skills吗,那就先写一个项目然后注入进去,这个项目叫策略创建,工具就是直接在表里面写对应数据和参数,这个表叫脚本英文名   然后字段就是id,区域,模式(ai交易还是自动化脚本工作流交易无ai),脚本名称,脚本描述(描述每个参数的是什么),参数json(原始的请求参数来自官方的url,head,body,Query),请求方式post还是get,选择代理(调用统一存储的代理如果不需要代理就直连),代码python,描述代码是做什么的,是否需要同动态传输参数(意思是用户可以动态修改参数传递然后(ai交易或者自动化脚本工作流交易可以直接使用参数调用python代码),是否需要部署代码,现在代码是否已经部署,这个脚本是策略脚本还是查询用户交易的信息还是直接开单,撤单,加仓,减仓,止盈,止损等这些统一三种标识策略脚本,交易信息查询脚本如余额,开单信息,还有就是操作交易的脚本,三种标识,然后就是代码的依赖,代码部署后会返回端口,ip(公网ip,容器ip,本地ip),容器名称,镜像名称,日志(最近的300条实时更新),暂停脚本(从容器里面暂停),启动脚本(容器启动脚本),删除脚本(删除容器和镜像和端口防火墙),创建时间(64位时间戳),更新这个行任意参数都是更新记录时间戳64位,只需要先建立这个表,这个表是跟着java启动就自动创建,有这个表就跳过,先写这个表自动,然后根据这个表写项目代码,然后注册到这个ai智能体中进行接管,知道这个是 什么,然后再写工具和skills,要写四个工具四个skills,一个是创建这些表的信息的工具和skills,第二个是写代码的工具和skills,第三个是部署的工具和skills,第四个是测试的工具和skills,现在只创建一个表,看看这个表还有哪些需要补充的,然后在写项目的第一个工具创建参数,这个还需要调用另外一个工具
+
+
+
+
+
+配置项	填写内容
+路由 ID	deepseek
+协议	http-template
+完整 API URL	https://api.deepseek.com/chat/completions
+模型名称	deepseek-flash
+API Key	填写你自己的 sk-d838a3f4a3e24a9193e850dd6056e287
+服务器 Key Ref	留空
+上下文容量	131072
+最大输出	8192
+优先级	1
+代理	直连
+请求方式	POST
+端口	留空
+响应模式	流式 SSE
+Body 格式	JSON
+DeepSeek 官方目前提供 deepseek-flash 和 deepseek-v4-pro，建议先用 Flash。DeepSeek API Docs
+2. Headers
+{
+  "Authorization": "Bearer ${apiKey}",
+  "Content-Type": "application/json"
+}
+
+3. Query 参数
+{}
+
+4. Body
+{
+  "model": "${model}",
+  "messages": "${messages}",
+  "max_tokens": "${maxOutputTokens}",
+  "thinking": {
+    "type": "disabled"
+  },
+  "stream": "${stream}",
+  "stream_options": {
+    "include_usage": true
+  }
+}
+
+如果需要开启深度思考，将 disabled 改为 enabled。api-docs.deepseek.com
+5. 响应提取规则
+{
+  "mode": "sse",
+  "content": "/choices/0/delta/content",
+  "inputTokens": "/usage/prompt_tokens",
+  "outputTokens": "/usage/completion_tokens",
+  "finish": "/choices/0/finish_reason",
+  "successValues": ["stop"],
+  "doneMarker": "[DONE]"
+}
+
+6. 连接超时
+{}
+
+7. 保存并测试
+点击 保存 API → 测试连接，成功后在聊天页面选择 deepseek 即可。
+
+API Key 可在 DeepSeek 官方开放平台 创建。
+
+注意：所有 ${...} 占位符原样复制，程序会自动替换。真实密钥只填写在 API Key 输入框中，不要发给我。
