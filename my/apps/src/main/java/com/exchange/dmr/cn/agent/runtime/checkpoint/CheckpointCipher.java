@@ -10,28 +10,42 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Authenticated checkpoint envelope. Only SQL scheduling metadata remains clear.
- * Legacy plaintext rows are readable; no automatic migration or key rotation.
+ * Legacy plaintext rows are readable; rotated keys support legacy decryption, but records are not migrated automatically.
  */
 public final class CheckpointCipher {
     private static final String FORMAT = "checkpoint-aes-gcm-v1";
-    private final SecretKeySpec key;
+    private final List<SecretKeySpec> keys;
     private final SecureRandom random = new SecureRandom();
 
     public CheckpointCipher(String secret, String scope) throws GeneralSecurityException {
-        if (secret == null || secret.isBlank()) throw new IllegalArgumentException("Checkpoint encryption key missing");
-        var spec = new PBEKeySpec(secret.toCharArray(), ("dmr-checkpoint-v1:" + scope).getBytes(StandardCharsets.UTF_8), 210000, 256);
-        try {
-            key = new SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded(), "AES");
-        } finally {
-            spec.clearPassword();
+        this(secret, List.of(), scope);
+    }
+
+    /** Writes use the new primary key; decrypt can fall back to a protected legacy key during rotation. */
+    public CheckpointCipher(String primary, List<String> legacy, String scope) throws GeneralSecurityException {
+        if (primary == null || primary.isBlank()) throw new IllegalArgumentException("Checkpoint encryption key missing");
+        var derived = new ArrayList<SecretKeySpec>();
+        var unique = new LinkedHashSet<String>();
+        unique.add(primary);
+        for (String candidate : legacy) if (candidate != null && !candidate.isBlank()) unique.add(candidate);
+        for (String candidate : unique) {
+            var spec = new PBEKeySpec(candidate.toCharArray(), ("dmr-checkpoint-v1:" + scope).getBytes(StandardCharsets.UTF_8), 210000, 256);
+            try {
+                derived.add(new SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded(), "AES"));
+            } finally {
+                spec.clearPassword();
+            }
         }
+        keys = List.copyOf(derived);
     }
 
     private static Map<String, Object> metadata(Map<String, Object> value) {
@@ -50,7 +64,7 @@ public final class CheckpointCipher {
         byte[] nonce = new byte[12];
         random.nextBytes(nonce);
         var cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, nonce));
+        cipher.init(Cipher.ENCRYPT_MODE, keys.getFirst(), new GCMParameterSpec(128, nonce));
         cipher.updateAAD(aad(scope, task, seq));
         var out = metadata(value);
         out.put("checkpointFormat", FORMAT);
@@ -72,18 +86,25 @@ public final class CheckpointCipher {
     }
 
     private Map<String, Object> open(String scope, String task, int seq, Map<String, Object> envelope) throws GeneralSecurityException {
+        final byte[] nonce, ciphertext;
         try {
-            var nonce = Base64.getDecoder().decode(Json.str(envelope, "nonce"));
-            if (nonce.length != 12) throw new GeneralSecurityException("Checkpoint nonce");
-            var cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, nonce));
-            cipher.updateAAD(aad(scope, task, seq));
-            var value = Json.obj(Json.parse(new String(cipher.doFinal(Base64.getDecoder().decode(Json.str(envelope, "ciphertext"))), StandardCharsets.UTF_8)));
-            if (!metadata(value).equals(metadata(envelope)))
-                throw new GeneralSecurityException("Checkpoint metadata mismatch");
-            return value;
+            nonce = Base64.getDecoder().decode(Json.str(envelope, "nonce"));
+            ciphertext = Base64.getDecoder().decode(Json.str(envelope, "ciphertext"));
         } catch (IllegalArgumentException invalid) {
             throw new GeneralSecurityException("Invalid checkpoint envelope", invalid);
         }
+        if (nonce.length != 12) throw new GeneralSecurityException("Checkpoint nonce");
+        GeneralSecurityException last = null;
+        for (var key : keys) try {
+            var cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, nonce));
+            cipher.updateAAD(aad(scope, task, seq));
+            var value = Json.obj(Json.parse(new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8)));
+            if (!metadata(value).equals(metadata(envelope))) throw new GeneralSecurityException("Checkpoint metadata mismatch");
+            return value;
+        } catch (GeneralSecurityException | IllegalArgumentException invalid) {
+            last = invalid instanceof GeneralSecurityException g ? g : new GeneralSecurityException("Invalid checkpoint plaintext", invalid);
+        }
+        throw new GeneralSecurityException("Checkpoint decryption failed for configured key versions", last);
     }
 }

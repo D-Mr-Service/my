@@ -5,7 +5,7 @@ This repository checkout is being updated incrementally against the supplied rev
 | Item | Status in this increment | Notes |
 |---|---|---|
 | 01 | Partially addressed | Removed plaintext values from application.yml; rotate any credentials that may have been live and inspect external history/backups. |
-| 02 | Open | Independent versioned encryption keys and migration/restore compatibility not implemented. |
+| 02 | Partially addressed | Checkpoint and sensitive-alias ciphers accept a new primary encryption key plus a protected legacy decrypt key; new writes use the primary. Configuration falls back to the prior model-config/database key unless `AGENT_DATA_ENCRYPTION_KEY` is set. Persistent model/embedding/network settings do not yet share this keyring, and migration/restore has not been run. |
 | 03 | Partially addressed | Default ToolPolicy constructor now denies writes. No immutable task authorization lifecycle is yet wired through execution. |
 | 04 | Partially addressed | Registration now isolates non-legacy write tools whose declared identity/verify/dedup contract has no executable readback plan mapping the same identity. Regression coverage added. Business-side idempotency guarantees and unknown-result reconciliation remain adapter responsibilities and are not established by this validation. |
 | 05 | Partially addressed | Workflow repair learning now requires a matching shared identity argument between the write and baseline read; regression coverage rejects write B/read A. Relational cross-object verification rules are not implemented. |
@@ -20,6 +20,7 @@ This repository checkout is being updated incrementally against the supplied rev
 - `my/apps/src/main/java/com/exchange/dmr/cn/agent/security/tool/ToolPolicy.java`
 - `my/apps/src/main/java/com/exchange/dmr/cn/agent/skill/store/ManagedSkills.java`
 - `docs/agent/CHANGELOG.md`
+- `docs/agent/INSTALL.md`
 - `docs/agent/TEST-REPORT.md`
 
 ## Verification

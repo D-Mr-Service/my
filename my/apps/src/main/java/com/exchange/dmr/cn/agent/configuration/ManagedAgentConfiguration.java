@@ -33,7 +33,9 @@ public class ManagedAgentConfiguration {
         var service = new ManagedAgentService(dataSource::getConnection, scope, tools);
         try {
             service.acquireWorkerLock();
-            service.configureCheckpointEncryption(env.getProperty("agent.model.config-key", env.getProperty("spring.datasource.password", "")));
+            String legacyEncryptionKey = env.getProperty("agent.model.config-key", env.getProperty("spring.datasource.password", ""));
+            String encryptionKey = env.getProperty("AGENT_DATA_ENCRYPTION_KEY", legacyEncryptionKey);
+            service.configureCheckpointEncryption(encryptionKey, encryptionKey.equals(legacyEncryptionKey) ? List.of() : List.of(legacyEncryptionKey));
             service.configureProject(env.getProperty("agent.workspace.root", ""), env.getProperty("agent.workspace.git", ""), env.getProperty("agent.workspace.maven-home", ""), env.getProperty("agent.workspace.maven-repo", ""), env.getProperty("agent.workspace.lsp-command", ""));
             if (dataSource instanceof com.zaxxer.hikari.HikariDataSource pool) {
                 service.slots().connectionBudget(Math.max(0, pool.getMaximumPoolSize() - 3));

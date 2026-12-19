@@ -19,9 +19,13 @@ public final class EncryptedAliasStore implements SensitiveDataRegistry.Store {
     private final String scope;
 
     public EncryptedAliasStore(ManagedRecords records, String key, String tenant) throws Exception {
+        this(records, key, List.of(), tenant);
+    }
+
+    public EncryptedAliasStore(ManagedRecords records, String key, List<String> legacyKeys, String tenant) throws Exception {
         this.records = records;
         scope = tenant + ":aliases";
-        cipher = new CheckpointCipher(key, scope);
+        cipher = new CheckpointCipher(key, legacyKeys, scope);
     }
 
     public SensitiveDataRegistry.Snapshot load() throws Exception {
