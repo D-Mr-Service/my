@@ -10,7 +10,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://216.167.30.240:55432/ai
     username: ai
-    password: AiPg@2026
+    password: ${DB_PASSWORD:}
 
 
 
@@ -20,7 +20,7 @@ spring:
       host: 216.167.30.240
       port: 16379
       username: ai
-      password: AiPg@2026
+      password: ${REDIS_PASSWORD:}
       database: 0
       timeout: 5s
       connect-timeout: 3s
@@ -29,7 +29,7 @@ spring:
   elasticsearch:
     uris: http://216.167.30.240:19200
     username: ai
-    password: AiPg@2026
+    password: ${ELASTICSEARCH_PASSWORD:}
     connection-timeout: 5s
     socket-timeout: 30s
 
@@ -40,7 +40,7 @@ spring:
     host: 216.167.30.240
     port: 15673
     username: ai
-    password: AiPg@2026
+    password: ${RABBITMQ_PASSWORD:}
     virtual-host: ai
     connection-timeout: 5s
     requested-heartbeat: 30s
@@ -67,7 +67,7 @@ agent:
       host: 216.167.30.240
       port: 19453
       username: ai
-      password: 'AiPg@2026'
+      password: ${PYTHON_DEV_PASSWORD:}
 
     # Python 策略容器部署助手
     deployment:
@@ -75,4 +75,4 @@ agent:
       host: 216.167.30.240
       port: 19455
       username: ai
-      password: 'AiPg@2026'
+      password: ${PYTHON_DEPLOYMENT_PASSWORD:}

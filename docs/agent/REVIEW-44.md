@@ -1,0 +1,27 @@
+# Review 44 implementation tracking
+
+This repository checkout is being updated incrementally against the supplied review. A design recommendation is not treated as implemented. The current increment only addresses a few first-stage items; the other items remain open. No claim is made that all 44 findings are fixed.
+
+| Item | Status in this increment | Notes |
+|---|---|---|
+| 01 | Partially addressed | Removed plaintext values from application.yml; rotate any credentials that may have been live and inspect external history/backups. |
+| 02 | Open | Independent versioned encryption keys and migration/restore compatibility not implemented. |
+| 03 | Partially addressed | Default ToolPolicy constructor now denies writes. No immutable task authorization lifecycle is yet wired through execution. |
+| 04 | Open | Executable readback contract validation not implemented. |
+| 05 | Open | Cross-object evidence matching and regression test not implemented. |
+| 06 | Open | Chat-store sensitive data encryption/redaction and retention not implemented. |
+| 07–14 | Open | Unified directory/project registration and related validation not implemented. |
+| 15 | Partially addressed | Existing calculator skill body is now included in the built-in catalog; tests could not run because Maven is unavailable. |
+| 16–44 | Open | Not addressed by this increment. |
+
+## Files changed
+
+- `my/apps/src/main/resources/application.yml`
+- `my/apps/src/main/java/com/exchange/dmr/cn/agent/security/tool/ToolPolicy.java`
+- `my/apps/src/main/java/com/exchange/dmr/cn/agent/skill/store/ManagedSkills.java`
+- `docs/agent/CHANGELOG.md`
+- `docs/agent/TEST-REPORT.md`
+
+## Verification
+
+See [TEST-REPORT.md](TEST-REPORT.md). Build and tests remain unverified. No production database, middleware, model, or external business project was accessed.

@@ -20,7 +20,7 @@ public final class ToolPolicy {
     private final String task;
 
     public ToolPolicy(ManagedRecords records, String task) {
-        this(records, true, task);
+        this(records, false, task);
     }
 
     public ToolPolicy(ManagedRecords records, boolean writes, String task) {
