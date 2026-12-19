@@ -1,5 +1,0 @@
-cd /root/mv && sudo bash deploy-elasticsearch-single.sh  install --username ai --password 'AiPg@2026'
-
-cd /root/Elasticsearch && sed -i.bak 's/--fail-with-body/--fail/g' deploy-elasticsearch-single.sh && bash -n deploy-elasticsearch-single.sh && sudo bash deploy-elasticsearch-single.sh install
-
-sudo bash deploy-elasticsearch-single.sh test
