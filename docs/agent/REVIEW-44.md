@@ -7,7 +7,7 @@ This repository checkout is being updated incrementally against the supplied rev
 | 01 | Partially addressed | Removed plaintext values from application.yml; rotate any credentials that may have been live and inspect external history/backups. |
 | 02 | Open | Independent versioned encryption keys and migration/restore compatibility not implemented. |
 | 03 | Partially addressed | Default ToolPolicy constructor now denies writes. No immutable task authorization lifecycle is yet wired through execution. |
-| 04 | Open | Executable readback contract validation not implemented. |
+| 04 | Partially addressed | Registration now isolates non-legacy write tools whose declared identity/verify/dedup contract has no executable readback plan mapping the same identity. Regression coverage added. Business-side idempotency guarantees and unknown-result reconciliation remain adapter responsibilities and are not established by this validation. |
 | 05 | Partially addressed | Workflow repair learning now requires a matching shared identity argument between the write and baseline read; regression coverage rejects write B/read A. Relational cross-object verification rules are not implemented. |
 | 06 | Open | Chat-store sensitive data encryption/redaction and retention not implemented. |
 | 07–14 | Open | Unified directory/project registration and related validation not implemented. |

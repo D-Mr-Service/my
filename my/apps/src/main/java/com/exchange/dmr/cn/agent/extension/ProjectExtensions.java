@@ -161,6 +161,11 @@ public record ProjectExtensions(List<Tool> tools, Map<String, String> skills, Li
                         var w = writes.get(t.id());
                         if (t.effect() != Tool.Effect.WRITE || !t.arguments().containsKey(w.get("identity")) || !names.contains(w.get("verify")) || !reg.staticReadOnly(w.get("verify")) || w.getOrDefault("dedup", "").isBlank())
                             throw new IllegalArgumentException("Write contract");
+                        var probe = new TreeMap<String, Object>();
+                        t.arguments().keySet().forEach(arg -> probe.put(arg, "__agent_contract_probe__"));
+                        var readback = t.readback(probe).orElseThrow(() -> new IllegalArgumentException("Write tool has no executable readback plan"));
+                        if (!readback.tool().equals(w.get("verify")) || readback.subset() || !readback.args().containsKey(w.get("identity")) || !Objects.equals(readback.args().get(w.get("identity")), probe.get(w.get("identity"))))
+                            throw new IllegalArgumentException("Write readback target does not match declared identity");
                     } else if (t.effect() != Tool.Effect.READ_ONLY && !x.version().equals("legacy"))
                         throw new IllegalArgumentException("Missing write declaration");
                 }

@@ -6,6 +6,7 @@
 - Changed the default `ToolPolicy(records, task)` constructor to deny writes. Callers that explicitly pass `writes=true` retain the legacy explicit override; task authorization is not yet fully propagated from user intent and this does not replace a complete authorization design.
 - Registered the existing calculator skill body in the built-in skill catalog, retaining `web-research`.
 - Tightened workflow repair evidence association: baseline reads must match a shared target identity argument with the write, with a regression assertion for mismatched targets.
+- Non-legacy project write declarations are now isolated at registration unless the write tool provides an executable readback plan for the declared verifier and identity.
 
 ## Validation
 
